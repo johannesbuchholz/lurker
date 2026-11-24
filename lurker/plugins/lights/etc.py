@@ -1,6 +1,8 @@
 from typing import Dict
 
 def word_as_number(word: str) -> int | None:
+    if word.isdigit():
+        return int(word)
     word_normalized = word.strip().lower()
     for candidate in (
             word_normalized,
@@ -16,6 +18,9 @@ def word_as_number(word: str) -> int | None:
 
 _ENGLISH_NUMBERS: Dict[str, int] = {
     "zero": 0,
+    "pair": 2,
+    "couple": 2,
+    "both": 2,
     "one": 1,
     "two": 2,
     "three": 3,
@@ -120,6 +125,8 @@ _ENGLISH_NUMBERS: Dict[str, int] = {
 
 _GERMAN_NUMBERS: Dict[str, int]  = {
     "null": 0,
+    "beide": 2,
+    "paar": 2,
     "eins": 1,
     "zwei": 2,
     "drei": 3,

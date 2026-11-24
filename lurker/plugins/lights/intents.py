@@ -34,10 +34,20 @@ DIM_UP_PATTERN = re.compile(
     r"\b(bright|brighter|heller|mehr|more|increase|aufhellen)\b",
     re.IGNORECASE,
 )
+_BRIGHTNESS_VERBS = (
+    r"turn|switch|set|dim|dimme|dimmen|dimm|stelle|setze|schalte(t)?|regle|regelt|dreh(e)?|"
+    r"mach(e|t|en)?|adjust|brightness|helligkeit"
+)
+_BRIGHTNESS_CONTEXT = rf"(?=.*\b(?:{_BRIGHTNESS_VERBS})\b)"
 DIM_ABSOLUTE_PATTERN = re.compile(
-    r"(?=.*\b(?:turn|switch|set|dim|dimme|dimmen|dimm|stelle|setze|schalte(t)?|regle|regelt|dreh(e)?|adjust|brightness|helligkeit)\b)"
-    r".*?\b(?P<bri>\d{1,3}|[a-zäöüß]+(?:[-\s][a-zäöüß]+)?)\s*"
-    r"(?:%|(?:percent|per\s+cent|prozent)\b)",
+    _BRIGHTNESS_CONTEXT
+    + r".*?\b(?P<bri>\d{1,3}|[a-zäöüß]+(?:[-\s][a-zäöüß]+)?)\s*"
+    + r"(?:%|(?:percent|per\s+cent|prozent)\b)",
+    re.IGNORECASE,
+)
+DIM_BARE_PATTERN = re.compile(
+    _BRIGHTNESS_CONTEXT
+    + r".*?\b(?:auf|to|at)\s+(?P<bri>\d{1,3}|[a-zäöüß]+(?:[-\s][a-zäöüß]+)?)\b",
     re.IGNORECASE,
 )
 
@@ -107,7 +117,8 @@ def apply_intent_individual(
     if not current_state:
         return None
     normalized = instruction.lower()
-    if (match := DIM_ABSOLUTE_PATTERN.search(normalized)) is not None:
+    match = DIM_ABSOLUTE_PATTERN.search(normalized) or DIM_BARE_PATTERN.search(normalized)
+    if match is not None:
         bri = _brightness_value(match.group("bri"))
         if bri is not None:
             bri = min(100, max(0, bri))

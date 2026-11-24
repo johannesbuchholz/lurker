@@ -93,11 +93,26 @@ class TestApplyIntentIndividual:
             ("Turn the light to one hundred percent", 100),
             ("Dimme das Licht auf fünfundzwanzig Prozent", 25),
             ("Schalte das Licht auf null Prozent", 0),
+            ("Mach das Licht auf 70 Prozent", 70),
+            ("Mach das Licht in der Küche auf siebzig Prozent", 70),
         ],
     )
     def test_dim_absolute_number_words(self, instruction: str, bri: int) -> None:
         result = apply_intent_individual(instruction, AFFECTED)
         assert _states(result) == [{"on": bri > 0, "bri": bri}, {"on": bri > 0, "bri": bri}]
+
+    @pytest.mark.parametrize(
+        ("instruction", "bri"),
+        [
+            ("Dim the light to 40", 40),
+            ("Turn the light to 60", 60),
+            ("Dimme das Licht auf vierzig", 40),
+            ("Schalte die wohnzimmerlampe auf 80", 80),
+        ],
+    )
+    def test_dim_absolute_without_marker(self, instruction: str, bri: int) -> None:
+        result = apply_intent_individual(instruction, AFFECTED)
+        assert _states(result) == [{"on": True, "bri": bri}, {"on": True, "bri": bri}]
 
     def test_dim_absolute_clamps_to_100(self) -> None:
         result = apply_intent_individual("Turn the light to 150%", AFFECTED)
