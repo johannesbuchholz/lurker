@@ -7,13 +7,15 @@ Lurker is a private, fully offline voice assistant for your home. Just speak nat
 - **Extensible through plugins.** Connect spoken instructions to lights, system controls, and your own automations. Plugins can be installed through removable media, without having to tinker with the host machine after initial setup.
 - **Runs on modest hardware.** A Raspberry Pi 4B with 4 GB of RAM is more than enough to run Lurker in your living room without compromising performance.
 
-Lurker comes with built-in plugins for controlling lights and shutting down the host machine. The project is under active development, so APIs and interfaces may still change.
+Lurker comes with a built-in plugin for controlling lights via hue-bridge. 
+
+The project is under active development, so APIs and interfaces may still change.
 
 ## How it works
 
 A typical interaction looks like this:
 
-1. **Speak.** Say your wake phrase and instruction in a single sentence, for example: *"Hey John, turn off all the lights."*
+1. **Speak.** Say your wake phrase and instruction in a single sentence, for example: *"Hey John, turn off all the lights in the kitchen."*
 2. **Transcribe.** Lurker detects your speech and transcribes it locally.
 3. **Dispatch.** The resulting instruction is passed to all registered plugins.
 4. **Execute.** Each plugin evaluates the instruction and executes it if it can handle the request.
@@ -44,15 +46,12 @@ wget -q -O - https://raw.githubusercontent.com/johannesbuchholz/lurker/refs/head
 - `libportaudio2`, which is required by `sounddevice`.
 - Optionally, an output device for the feedback sounds.
 
-Lurker needs ONNX model files for speech recognition and, when the shipped `lights` plugin does not use the
-`noop` backend, an embedding model for intent matching:
-
+Lurker needs ONNX model files for speech recognition. The shipped `lights` plugin uses an embedding model for intent matching.
 - Speech: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) streaming zipformer models, 
   for example `sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06`.
 - Embedding: `paraphrase-multilingual-MiniLM-L12-v2`
 
-The installer downloads the German and English speech models. Plugin resources, such as the
-embedding model, are downloaded optionally by the plugins during lurker installation or on first startup.
+The installer downloads the German and English speech models respectively.
 
 ## Run lurker on a Raspberry Pi
 
