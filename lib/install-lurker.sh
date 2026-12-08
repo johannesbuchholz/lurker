@@ -2,7 +2,7 @@
 
 set -e
 
-script_version="0.21.0"
+script_version="0.21.1"
 
 print_help() {
   echo "
